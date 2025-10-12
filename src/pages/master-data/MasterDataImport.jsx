@@ -5,10 +5,15 @@ import AdminLayout from "../../layouts/AdminLayout";
 import { Download, Upload } from "lucide-react"; // icons
 import { masterDataImport } from "../../services/masterDataService";
 import ActionButton from "../../components/ActionButton";
-import { usePermissions } from "../../context/PermissionsContext";
+// import { usePermissions } from "../../context/PermissionsContext";
+import { useSelector } from "react-redux";
 
 export default function MasterDataImport() {
-  const { hasPermission } = usePermissions();
+//   const { hasPermission } = usePermissions();
+  const { permissions } = useSelector((state) => state.permission);
+  const hasPermission = (perm) => permissions.includes(perm);
+
+
   const [errors, setErrors] = useState({});
   const [file, setFile] = useState(null);
   const [loading, setLoading] = useState(false);

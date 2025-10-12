@@ -12,11 +12,15 @@ import SearchBox from "../../components/SearchBox";
 import ActionButton from "../../components/ActionButton";
 import PageTitle from "../../components/PageTitle";
 
-import { usePermissions } from "../../context/PermissionsContext";
+// import { usePermissions } from "../../context/PermissionsContext";
+import { useSelector } from "react-redux";
 import TableFooter from "../../components/TableFooter";
 
 export default function RolesList() {
-  const { hasPermission } = usePermissions();
+  // const { hasPermission } = usePermissions();
+  const { permissions } = useSelector((state) => state.permission);
+  const hasPermission = (perm) => permissions.includes(perm);
+  
 
   const [RolesPayload, setRolesPayload] = useState({
     data: [],

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect } from "react";
 import {
   Users,
   DollarSign,
@@ -10,6 +10,7 @@ import { Link, useNavigate } from "react-router-dom";
 import AdminLayout from '../layouts/AdminLayout';
 
 export default function Dashboard() {
+
   const navigate = useNavigate();
   const stats = [
     {

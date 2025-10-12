@@ -1,10 +1,15 @@
 import { Download } from "lucide-react";
 import { Link } from "react-router-dom";
-import { usePermissions } from "../context/PermissionsContext";
+// import { usePermissions } from "../context/PermissionsContext";
+import { useSelector } from "react-redux";
 
 
 export default function Sidebar({ sidebarOpen }) {
-  const { hasPermission } = usePermissions();
+  // const { hasPermission } = usePermissions();
+  
+  const { permissions } = useSelector((state) => state.permission);
+  const hasPermission = (perm) => permissions.includes(perm);
+
 
   return (
     <aside
@@ -51,7 +56,17 @@ export default function Sidebar({ sidebarOpen }) {
         </Link>
         )}
 
-        {["Overview", "Employees", "Attendance", "Payroll", "Leaves", "Settings"].map(
+        {hasPermission("view-employee") && (
+        <Link
+          key="employees"
+          to="/employees"
+          className="block px-3 py-2 rounded-xl text-sm hover:bg-gray-100"
+        >
+            Employees
+        </Link>
+        )}
+
+        {["Overview", "Attendance", "Payroll", "Leaves", "Settings"].map(
           (item) => (
             <a
               key={item}

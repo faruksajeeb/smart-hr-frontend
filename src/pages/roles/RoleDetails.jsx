@@ -7,10 +7,14 @@ import PageTitle from "../../components/PageTitle";
 import ActionButton from "../../components/ActionButton";
 import PageLoader from "../../components/PageLoader";
 
-import { usePermissions } from "../../context/PermissionsContext";
+// import { usePermissions } from "../../context/PermissionsContext";
+import { useSelector } from "react-redux";
+import { CheckCircleIcon } from "lucide-react";
 
 export default function RoleDetails() {
-  const { hasPermission } = usePermissions();
+  // const { hasPermission } = usePermissions();
+  const { permissions } = useSelector((state) => state.permission);
+  const hasPermission = (perm) => permissions.includes(perm);
 
   const { id } = useParams();
   const navigate = useNavigate();
@@ -50,7 +54,12 @@ export default function RoleDetails() {
     }
   };
 
-  // if (loading) return <div className="p-6">Loading...</div>;
+  const groupedPermissions = Role?.permissions.reduce((acc, perm) => {
+    const module = perm.module || perm.name.split("-")[1] || "Other";
+    if (!acc[module]) acc[module] = [];
+    acc[module].push(perm);
+    return acc;
+  }, {});
 
   return (
     <AdminLayout title="Role Details">
@@ -62,7 +71,7 @@ export default function RoleDetails() {
 
       {!loading && Role && (
         <>
-          <div className="py-2 max-w-2xl">
+          <div className="py-2 max-w-full">
             <div className="flex items-start justify-between">
               <h3 className="text-xl font-semibold">{Role.name}</h3>
               <div className="flex gap-2">
@@ -91,18 +100,34 @@ export default function RoleDetails() {
               <p>
                 <strong>Label:</strong> {Role.label}
               </p>
-              <p>
+              <div className="mb-2">
                 <strong>Permissions:</strong>
                 <br />
-                {Role.permissions.map((p) => (
-                  <span
-                    key={p.id}
-                    className="m-1 px-2 py-1 bg-blue-100 text-blue-700 rounded text-xs"
-                  >
-                    {p.label}
+                {Object.keys(groupedPermissions).length > 0 ? (
+                  Object.entries(groupedPermissions).map(([group, perms]) => (
+                    <div key={group} className="mb-2">
+                      <h4 className="font-semibold text-gray-700">{group}</h4>
+                      <div className="flex flex-wrap">
+                        {perms.map((p) => (
+                          <span
+                            key={p.id}
+                            className="flex items-center m-1 px-2 py-1  border border-green-600  bg-green-100 text-gray-600 rounded text-xs"
+                          >
+                            <CheckCircleIcon className="w-4 h-4 mr-1" />{" "}
+                            {/* small spacing */}
+                            {p.label}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  ))
+                ) : (
+                  <span className="text-gray-500 italic">
+                    No permissions assigned
                   </span>
-                ))}
-              </p>
+                )}
+              </div>
+
               <p className="text-sm text-gray-500 mt-2">
                 Created: {new Date(Role.created_at).toLocaleString()}
               </p>

@@ -11,10 +11,13 @@ import PageTitle from "../../components/PageTitle";
 import ActionButton from "../../components/ActionButton";
 import PageLoader from "../../components/PageLoader";
 
-import { usePermissions } from "../../context/PermissionsContext";
+// import { usePermissions } from "../../context/PermissionsContext";
+import { useSelector } from "react-redux";
 
 export default function MasterDataDetails() {
-  const { hasPermission } = usePermissions();
+  // const { hasPermission } = usePermissions();
+  const { permissions } = useSelector((state) => state.permission);
+  const hasPermission = (perm) => permissions.includes(perm);
 
   const { id } = useParams();
   const navigate = useNavigate();
@@ -98,19 +101,19 @@ export default function MasterDataDetails() {
 
             <div className="mt-4 bg-white border rounded p-4">
               <p className="flex items-center justify-between">
-              <span>
-                <strong>Type:</strong> {MasterData.type}
-              </span>
-              {MasterData.status ? (
-                <span className="px-2 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-700 border border-green-900">
-                  Active
+                <span>
+                  <strong>Type:</strong> {MasterData.type}
                 </span>
-              ) : (
-                <span className="px-2 py-1 text-xs font-semibold rounded-full bg-red-100 text-red-700 border border-red-900">
-                  Inactive
-                </span>
-              )}
-            </p>
+                {MasterData.status ? (
+                  <span className="px-2 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-700 border border-green-900">
+                    Active
+                  </span>
+                ) : (
+                  <span className="px-2 py-1 text-xs font-semibold rounded-full bg-red-100 text-red-700 border border-red-900">
+                    Inactive
+                  </span>
+                )}
+              </p>
 
               <p>
                 <strong>Name:</strong> {MasterData.name}

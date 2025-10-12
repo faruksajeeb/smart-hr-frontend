@@ -6,10 +6,14 @@ import AdminLayout from "../../layouts/AdminLayout";
 import PageTitle from "../../components/PageTitle";
 import ActionButton from "../../components/ActionButton";
 import PageLoader from "../../components/PageLoader";
-import { usePermissions } from "../../context/PermissionsContext";
+// import { usePermissions } from "../../context/PermissionsContext";
+import { useSelector } from "react-redux";
 
 export default function UserDetails() {
-  const { hasPermission } = usePermissions();
+  // const { hasPermission } = usePermissions();
+    const { permissions } = useSelector((state) => state.permission);
+  const hasPermission = (perm) => permissions.includes(perm);
+
 
   const { id } = useParams();
   const navigate = useNavigate();

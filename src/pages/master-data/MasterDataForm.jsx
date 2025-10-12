@@ -11,6 +11,7 @@ import {
 import AdminLayout from "../../layouts/AdminLayout";
 import PageTitle from "../../components/PageTitle";
 import PageLoader from "../../components/PageLoader";
+import SubmitButton from "../../components/SubmitButton";
 
 export default function MasterDataForm() {
   const { id } = useParams();
@@ -26,7 +27,8 @@ export default function MasterDataForm() {
     status: 1,
   });
   const [errors, setErrors] = useState({});
-  const [loading, setLoading] = useState(false);
+  const [loadingData, setLoadingData] = useState(false); // for fetching data
+  const [submitting, setSubmitting] = useState(false); // for form submit
 
   const [masterDataTypes, setMasterDataTypes] = useState([]);
   const [parents, setParents] = useState([]);
@@ -57,7 +59,7 @@ export default function MasterDataForm() {
   useEffect(() => {
     if (!editing) return;
     (async () => {
-      setLoading(true);
+      setLoadingData(true);
       try {
         const MasterData = await getMasterData(id);
         console.log(MasterData);
@@ -73,7 +75,7 @@ export default function MasterDataForm() {
       } catch (err) {
         Swal.fire("Error", err.message || "Failed to load MasterData", "error");
       } finally {
-        setLoading(false);
+        setLoadingData(false);
       }
     })();
   }, [id, editing]);
@@ -81,7 +83,7 @@ export default function MasterDataForm() {
   const submit = async (e) => {
     e.preventDefault();
     setErrors({});
-    setLoading(true);
+    setSubmitting(true);
     try {
       if (editing) {
         await updateMasterData(id, form);
@@ -98,7 +100,7 @@ export default function MasterDataForm() {
       setErrors(err.errors || {});
       Swal.fire("Error", err.message || "Request failed", "error");
     } finally {
-      setLoading(false);
+      setSubmitting(false);
     }
   };
 
@@ -112,13 +114,13 @@ export default function MasterDataForm() {
             : "Fill in the details below to create a new MasterData"
         }
       />
-      {loading && <PageLoader />}
-      {!loading && (
+      {loadingData && editing && <PageLoader />}
+      {!loadingData && (
         <div className="py-2 max-w-2xl">
           <form onSubmit={submit} className="space-y-4">
             <div>
               <label className="block text-sm">
-                Type <span className="text-red-600">*</span>
+                Type <span className="text-red-600">(required) *</span>
               </label>
               <select
                 className="w-full border px-3 py-2 rounded-lg"
@@ -139,7 +141,7 @@ export default function MasterDataForm() {
 
             <div>
               <label className="block text-sm">
-                Parent <span className="text-red-600">*</span>
+                Parent <span className="text-red-600"></span>
               </label>
               <select
                 className="w-full border px-3 py-2 rounded-lg"
@@ -163,7 +165,7 @@ export default function MasterDataForm() {
             <div>
               <label className="block text-sm">
                 MasterData Label (Ex. Executive Officer/ Dhaka)
-                <span className="text-red-600">*</span>
+                <span className="text-red-600">(required) *</span>
               </label>
               <input
                 className="w-full border px-3 py-2 rounded-lg"
@@ -177,7 +179,7 @@ export default function MasterDataForm() {
 
             <div>
               <label className="block text-sm">
-                Code (Ex. BSTL)<span className="text-red-600">*</span>
+                Code (Ex. BSTL)<span className="text-red-600"></span>
               </label>
               <input
                 className="w-full border px-3 py-2 rounded-lg"
@@ -206,7 +208,7 @@ export default function MasterDataForm() {
 
             <div>
               <label className="block text-sm">
-                Status <span className="text-red-600">*</span>
+                Status <span className="text-red-600">(required) *</span>
               </label>
               <select
                 className="w-full border px-3 py-2 rounded-lg"
@@ -226,13 +228,15 @@ export default function MasterDataForm() {
               )}
             </div>
             <div className="flex gap-2">
-              <button
-                type="submit"
-                disabled={loading}
-                className="bg-green-600 text-white px-4 py-2 rounded-lg"
-              >
-                {loading ? "Saving..." : editing ? "Update" : "Create"}
-              </button>
+              <SubmitButton type="submit" loading={submitting}>
+                {submitting
+                  ? editing
+                    ? "Updating..."
+                    : "Saving..."
+                  : editing
+                  ? "Update Data"
+                  : "Save Data"}
+              </SubmitButton>
               <button
                 type="button"
                 onClick={() => navigate(-1)}

@@ -11,10 +11,14 @@ import ActionButton from "../../components/ActionButton";
 import SearchBox from "../../components/SearchBox";
 import PageTitle from "../../components/PageTitle";
 
-import { usePermissions } from "../../context/PermissionsContext";
+// import { usePermissions } from "../../context/PermissionsContext";
+import { useSelector } from "react-redux";
 
 export default function UsersList() {
-  const { hasPermission } = usePermissions();
+  // const { hasPermission } = usePermissions();
+    const { permissions } = useSelector((state) => state.permission);
+  const hasPermission = (perm) => permissions.includes(perm);
+
 
   const [usersPayload, setUsersPayload] = useState({
     data: [],
@@ -148,7 +152,7 @@ export default function UsersList() {
             </thead>
             <tbody>
               {loading ? (
-                <TableLoader rows={10} cols={6} />
+                <TableLoader rows={5} cols={6} />
               ) : usersPayload.data.length === 0 ? (
                 <tr>
                   <td colSpan="6" className="p-6 text-center">

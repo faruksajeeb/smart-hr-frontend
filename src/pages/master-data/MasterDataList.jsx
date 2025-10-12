@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { debounce } from "lodash"; // or write your own small debounce
 
+
 import {
   fetchMasterData,
   deleteMasterData,
@@ -19,10 +20,17 @@ import SearchBox from "../../components/SearchBox";
 import ActionButton from "../../components/ActionButton";
 import PageTitle from "../../components/PageTitle";
 
-import { usePermissions } from "../../context/PermissionsContext";
+// import { usePermissions } from "../../context/PermissionsContext";
+
+import { useSelector } from "react-redux";
 
 export default function MasterDataList() {
-  const { hasPermission } = usePermissions();
+  // const { hasPermission } = usePermissions();
+
+  const { permissions } = useSelector((state) => state.permission);
+
+  const hasPermission = (perm) => permissions.includes(perm);
+
 
   const [MasterDataPayload, setMasterDataPayload] = useState({
     data: [],
@@ -46,6 +54,30 @@ export default function MasterDataList() {
   const [typeFilter, setTypeFilter] = useState("");
   const [parentFilter, setParentFilter] = useState("");
 
+  const loadMasterData = async () => {
+    setLoading(true);
+    try {
+      const data = await fetchMasterData({
+        page,
+        per_page: perPage,
+        search: q,
+        sort,
+        dir,
+        type: typeFilter || undefined, // include type filter
+        parent: parentFilter || undefined,
+      });
+      //console.log(data);
+      setMasterDataPayload(data);
+      setTypes(data.types);
+      setParents(data.parents);
+    } catch (err) {
+      console.error(err);
+      Swal.fire("Error", err.message || "Failed to load MasterData", "error");
+    } finally {
+      setLoading(false);
+    }
+  };
+
   // Debounce search value
   useEffect(() => {
     const handler = setTimeout(() => {
@@ -59,30 +91,6 @@ export default function MasterDataList() {
 
   // Fetch Permissions whenever `page` or `q` changes
   useEffect(() => {
-    const loadMasterData = async () => {
-      setLoading(true);
-      try {
-        const data = await fetchMasterData({
-          page,
-          per_page: perPage,
-          search: q,
-          sort,
-          dir,
-          type: typeFilter || undefined, // include type filter
-          parent: parentFilter || undefined,
-        });
-        console.log(data);
-        setMasterDataPayload(data);
-        setTypes(data.types);
-        setParents(data.parents);
-      } catch (err) {
-        console.error(err);
-        Swal.fire("Error", err.message || "Failed to load MasterData", "error");
-      } finally {
-        setLoading(false);
-      }
-    };
-
     loadMasterData();
   }, [page, debouncedQ, typeFilter, parentFilter, sort, dir]); // use debouncedQ here
 
@@ -278,7 +286,7 @@ export default function MasterDataList() {
             </thead>
             <tbody>
               {loading ? (
-                <TableLoader rows={10} cols={8} />
+                <TableLoader rows={5} cols={8} />
               ) : MasterDataPayload.data.length === 0 ? (
                 <tr>
                   <td colSpan="5" className="p-6 text-center">
@@ -346,7 +354,7 @@ export default function MasterDataList() {
                           type="delete"
                           onClick={() => handleDelete(u.id)}
                         >
-                          Eliminate/ abolish
+                          Eliminate
                         </ActionButton>
                       )}
                     </td>
