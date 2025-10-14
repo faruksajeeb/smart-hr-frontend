@@ -17,8 +17,10 @@ export default function Header({ title, user, setSidebarOpen }) {
           <Menu className="w-5 h-5" />
         </button>
 
-        <div className="font-semibold text-green-600">Smart HR • {title}</div>
-
+        <div className="font-semibold text-green-600 text-3xl text-shadow-2xs">
+          Smart HR{" "}
+        </div>
+        {/* <small className="text-2xl text-gray-500 mt-2">{title}</small> */}
         <div className="ml-auto flex items-center gap-2">
           {/* Search */}
           <div className="hidden md:flex items-center gap-2 px-3 py-2 rounded-xl border bg-white">
